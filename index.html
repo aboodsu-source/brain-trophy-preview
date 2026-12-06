@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>معاينة المجسم — ستايل ساين</title>
+<meta name="description" content="مجسم الدماغ الفضي بارتفاع 15 سم بصورة ثلاثية الأبعاد. حرّك المجسم، وضع ملاحظاتك عليه، وأرسلها عبر واتساب.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:site_name" content="ستايل ساين">
+<meta property="og:title" content="معاينة المجسم — ستايل ساين">
+<meta property="og:description" content="مجسم الدماغ الفضي بارتفاع 15 سم بصورة ثلاثية الأبعاد. حرّك المجسم، وضع ملاحظاتك عليه، وأرسلها عبر واتساب.">
+<meta property="og:url" content="https://aboodsu-source.github.io/brain-trophy-preview/">
+<meta property="og:image" content="https://aboodsu-source.github.io/brain-trophy-preview/og.png?v=934b77ed">
+<meta property="og:image:secure_url" content="https://aboodsu-source.github.io/brain-trophy-preview/og.png?v=934b77ed">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="مجسم دماغ فضي بخطوط دوائر إلكترونية على قاعدة سوداء">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="معاينة المجسم — ستايل ساين">
+<meta name="twitter:image" content="https://aboodsu-source.github.io/brain-trophy-preview/og.png?v=934b77ed">
+<link rel="canonical" href="https://aboodsu-source.github.io/brain-trophy-preview/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root {
+    color-scheme: dark;
+    --stage: #0E0E10; --panel: #17171A; --line: #2A2A30; --ink: #F4F4F5; --muted: #A1A1AA;
+    --red: #F5251C; --red-dark: #C81B14;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--stage); color: var(--ink);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+    display: grid; grid-template-rows: auto 1fr auto; overflow: hidden;
+  }
+  .num { font-family: "IBM Plex Mono", ui-monospace, monospace; direction: ltr; unicode-bidi: isolate;
+         font-variant-numeric: tabular-nums; }
+  header { padding: 12px 16px 6px; display: flex; flex-wrap: wrap; align-items: baseline;
+           justify-content: space-between; gap: 4px 18px; }
+  h1 { margin: 0; font-size: clamp(19px, 3vw, 26px); font-weight: 700; }
+  h1 span { color: var(--red); }
+  .meta { color: var(--muted); font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  .note-assumed { width: 100%; margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+  .note-assumed strong { color: #FDBA74; font-weight: 600; }
+
+  #stage { position: relative; min-height: 0; }
+  #stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #stage.picking canvas { cursor: crosshair; }
+  #loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+  #loading[hidden] { display: none; }
+  #pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .pin { position: absolute; transform: translate(-50%, -125%); min-width: 26px; height: 26px; padding: 0 7px;
+         border-radius: 13px 13px 13px 3px; background: var(--red); color: #fff; font: 600 13px/26px "IBM Plex Mono", monospace;
+         text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.5); pointer-events: auto; cursor: pointer; border: 0; }
+  .pin[hidden] { display: none; }
+  #pick-hint { position: absolute; inset-inline: 0; top: 10px; margin: auto; width: fit-content; max-width: 92%;
+               background: var(--red); color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 14px;
+               font-weight: 600; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  #pick-hint[hidden] { display: none; }
+  #add-note { position: absolute; inset-inline-start: 12px; bottom: 12px; }
+
+  footer { padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap;
+           align-items: center; gap: 8px 12px; border-top: 1px solid var(--line); background: var(--panel); }
+  .seg { display: inline-flex; background: var(--stage); border: 1px solid var(--line); border-radius: 999px;
+         padding: 3px; gap: 2px; }
+  .seg button { font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); background: transparent;
+                border: 0; border-radius: 999px; padding: 7px 13px; cursor: pointer; white-space: nowrap; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--stage); }
+  .seg-label { font-size: 12px; color: var(--muted); margin-inline-end: -4px; }
+  .grp { display: inline-flex; align-items: center; gap: 8px; }
+  .btn { font: inherit; font-size: 15px; font-weight: 600; border-radius: 999px; padding: 10px 18px; cursor: pointer;
+         border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  .btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn.primary:hover { background: var(--red-dark); }
+  .btn:focus-visible, .seg button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  #open-panel { margin-inline-start: auto; }
+  .brand { font-size: 12px; color: var(--muted); width: 100%; }
+
+  #panel { position: fixed; inset-block: 0; inset-inline-end: 0; width: min(440px, 100%); background: var(--panel);
+           border-inline-start: 1px solid var(--line); z-index: 10; display: flex; flex-direction: column;
+           transform: translateX(-105%); transition: transform .25s ease; }
+  #panel.open { transform: none; }
+  @media (prefers-reduced-motion: reduce) { #panel { transition: none; } }
+  #panel header { border-bottom: 1px solid var(--line); padding: 14px 16px; align-items: center; }
+  #panel h2 { margin: 0; font-size: 19px; }
+  #panel .body { overflow: auto; padding: 14px 16px 24px; flex: 1; }
+  #panel .foot { padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
+                 display: grid; gap: 6px; }
+  fieldset { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 14px; padding: 10px 12px 12px; }
+  legend { padding: 0 6px; font-weight: 600; font-size: 15px; }
+  .q-help { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+  label.opt { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; font-size: 14.5px; cursor: pointer; }
+  label.opt input { margin-top: 4px; accent-color: var(--red); }
+  .hrow { display: grid; grid-template-columns: 1fr 110px; gap: 8px; align-items: center; padding: 4px 0; font-size: 14.5px; }
+  input[type=number], textarea { font: inherit; color: var(--ink); background: var(--stage); border: 1px solid var(--line);
+         border-radius: 8px; padding: 8px 10px; width: 100%; }
+  input[type=number] { direction: ltr; text-align: center; font-family: "IBM Plex Mono", monospace; }
+  textarea { min-height: 84px; resize: vertical; }
+  #notes-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  #notes-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start;
+                   background: var(--stage); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
+  #notes-list .n { background: var(--red); color: #fff; border-radius: 8px; min-width: 24px; text-align: center;
+                   font: 600 13px/24px "IBM Plex Mono", monospace; }
+  #notes-list p { margin: 0; font-size: 14.5px; white-space: pre-wrap; word-break: break-word; }
+  #notes-list button { background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; line-height: 1; }
+  .empty { color: var(--muted); font-size: 13.5px; margin: 0; }
+  .sent-hint { margin: 0; color: var(--muted); font-size: 12.5px; text-align: center; }
+
+  dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 14px;
+           width: min(420px, 92vw); padding: 16px; }
+  dialog::backdrop { background: rgba(0,0,0,.55); }
+  dialog h3 { margin: 0 0 10px; font-size: 17px; }
+  dialog .row { display: flex; gap: 8px; justify-content: flex-start; margin-top: 12px; }
+  /* ?og: clean frame for the link-preview image (og_image.py) */
+  #og-card { display: none; }
+  body.og { grid-template-rows: 1fr; }
+  body.og > header, body.og > footer, body.og #add-note { display: none; }
+  body.og #og-card { display: block; position: absolute; inset-inline-start: 56px; top: 50px; z-index: 3; }
+  #og-card .k { color: var(--red); font-weight: 700; font-size: 22px; letter-spacing: .02em; }
+  #og-card h2 { margin: 6px 0 10px; font-size: 54px; line-height: 1.15; font-weight: 700; }
+  #og-card p { margin: 0; color: var(--muted); font-size: 24px; }
+  #og-card .num { color: var(--ink); }
+
+</style>
+</head>
+<body>
+<header>
+  <h1>مجسم الدماغ — <span>معاينة أولية</span></h1>
+  <div class="meta">
+    <span>الارتفاع الكلي <b class="num">150 mm</b></span>
+    <span>القاعدة <b class="num">136 × 78 mm</b></span>
+    <span>التشطيب <b>فضي</b></span>
+    <span>بدون إضاءة</span>
+  </div>
+  <p class="note-assumed">الشكل مأخوذ من الصورة التي أرسلتها. <strong>التفاصيل تقريبية</strong>: توزيع خطوط الدوائر وشكل الساق والألوان قابلة للضبط عند التنفيذ.</p>
+</header>
+
+<div id="stage">
+  <div id="og-card"><div class="k">ستايل ساين</div><h2>معاينة المجسم</h2><p>ارتفاع <span class="num">15 cm</span> · ضع ملاحظاتك على المجسم</p></div>
+  <div id="loading">جارٍ تحميل المجسم…</div>
+  <div id="pins"></div>
+  <div id="pick-hint" hidden>اضغط على مكان في المجسم لتضع الملاحظة عليه</div>
+  <button id="add-note" class="btn primary" type="button">＋ ملاحظة على المجسم</button>
+</div>
+
+<footer>
+  <div class="grp">
+    <span class="seg-label">الزاوية</span>
+    <div class="seg" role="group" aria-label="زاوية العرض">
+      <button type="button" data-view="front" aria-pressed="true">أمام</button>
+      <button type="button" data-view="side" aria-pressed="false">جانب</button>
+      <button type="button" data-view="back" aria-pressed="false">خلف</button>
+      <button type="button" data-view="top" aria-pressed="false">من فوق</button>
+    </div>
+  </div>
+  <button id="open-panel" class="btn primary" type="button">ملاحظاتك وإرسالها (<span id="count" class="num">0</span>)</button>
+  <p class="brand">اسحب لتدوير المجسم، وبإصبعين أو بالعجلة للتكبير. الألوان تقريبية. ستايل ساين</p>
+</footer>
+
+<aside id="panel" aria-label="الملاحظات" aria-hidden="true">
+  <header>
+    <h2>ملاحظاتك على المجسم</h2>
+    <button class="btn" id="close-panel" type="button">إغلاق</button>
+  </header>
+  <div class="body">
+    <fieldset>
+      <legend>١. ملاحظات على المجسم</legend>
+      <p class="q-help">اضغط «＋ ملاحظة على المجسم» ثم اختر المكان، وستظهر هنا مرقّمة.</p>
+      <ul id="notes-list"></ul>
+    </fieldset>
+    <fieldset>
+      <legend>٢. الارتفاع <span class="num">15 cm</span> مناسب؟</legend>
+      <label class="opt"><input type="radio" name="h" value="ok" checked> نعم، ١٥ سم مناسب</label>
+      <label class="opt"><input type="radio" name="h" value="other"> لا، أبي ارتفاع غيره</label>
+      <div class="hrow"><span>الارتفاع المطلوب (سم)</span><input type="number" id="h-other" min="10" max="40" step="1" inputmode="numeric"></div>
+    </fieldset>
+    <fieldset>
+      <legend>٣. متى تحتاجه؟</legend>
+      <textarea id="when" placeholder="التاريخ أو المناسبة"></textarea>
+    </fieldset>
+    <fieldset>
+      <legend>٤. ملاحظات عامة</legend>
+      <textarea id="general" placeholder="أي تفاصيل أخرى تخص المجسم"></textarea>
+    </fieldset>
+  </div>
+  <div class="foot">
+    <button class="btn primary" id="send" type="button">إرسال الملاحظات عبر واتساب</button>
+    <p class="sent-hint">تُحفظ ملاحظاتك على هذا الجهاز إلى أن ترسلها.</p>
+  </div>
+</aside>
+
+<dialog id="note-dlg">
+  <form method="dialog">
+    <h3>ملاحظة رقم <span id="dlg-n" class="num"></span></h3>
+    <textarea id="dlg-text" required placeholder="اكتب ملاحظتك على هذا المكان"></textarea>
+    <div class="row">
+      <button class="btn primary" value="save">حفظ</button>
+      <button class="btn" value="cancel" formnovalidate>إلغاء</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
+
+const P = {"total_h":150.0,"lip":[136.0,78.0,4.0],"base":[128.0,70.0,106.0,54.0,34.0],"disc":[50.0,5.0],"z":{"lip_top":4.0,"base_top":38.0,"disc_top":43.0},"brain":{"a":55.0,"b":42.0,"c":29.0,"x":0.0,"z":120.275,"groove":0.07,"gyri":0.025,"flat":0.78},"cereb":{"a":17.0,"b":26.0,"c":11.0,"x":33.0,"z":99.275},"grid":{"u":64,"v":20,"t0":0.3141592653589793,"t1":2.324778563656447},"trace_r":0.6,"node_r":1.3,"traces":[[[48,1],[47,2],[46,3],[45,4],[44,5],[43,5],[42,6],[41,7],[40,8]],[[25,17],[24,16],[23,15],[22,14],[21,13],[20,12],[19,11],[18,10],[17,9]],[[45,14],[44,13],[43,12],[43,11]],[[8,17],[8,18],[9,19],[10,19],[11,19],[12,19],[13,19],[14,19]],[[61,15],[62,15],[63,14]],[[48,15],[49,15],[50,15],[51,15],[52,15],[53,15]],[[15,3],[15,4],[16,5],[17,6],[18,7],[18,8],[18,9]],[[48,12],[49,13],[50,14]],[[29,1],[29,2],[29,3],[29,4],[30,5],[31,5],[32,5],[33,4]],[[40,3],[41,4],[42,5]],[[47,5],[46,5],[45,6]],[[21,3],[22,4],[23,5],[24,5],[25,4],[26,3],[27,3]],[[37,12],[36,13],[35,13],[34,12],[34,11]],[[8,5],[7,4],[7,3],[7,2],[7,1],[8,0]],[[39,5],[38,5],[37,5],[36,5],[35,5],[34,5]],[[1,5],[0,6],[0,7]],[[61,6],[61,5],[60,4],[59,3],[58,2],[57,2],[56,2],[55,2],[54,2]],[[25,6],[26,7],[27,8],[28,8],[29,8],[30,8],[31,8]],[[24,10],[25,9],[26,9],[27,9],[28,9],[29,9]],[[29,7],[28,6],[27,5],[26,4]],[[7,7],[6,6],[5,6],[4,6],[3,5],[2,5]],[[2,12],[3,11],[4,10],[5,10],[6,10],[7,11]],[[49,1],[48,0],[47,0]],[[13,2],[14,1],[15,1]],[[13,17],[13,16],[13,15],[13,14],[13,13],[12,12]],[[18,4],[19,3],[20,3]],[[56,18],[55,18],[54,18],[53,18],[52,18]],[[13,6],[12,7],[11,8],[10,9],[9,10],[8,10],[7,9]],[[26,12],[27,12],[28,12],[29,12]],[[36,4],[36,3],[36,2],[36,1],[36,0]],[[18,1],[18,2],[18,3],[17,4]],[[37,8],[36,7],[35,6]],[[55,16],[56,17],[57,18],[58,19]],[[21,9],[22,9],[23,9]],[[60,12],[61,13],[62,13],[63,13]],[[34,6],[33,6],[32,6]],[[32,4],[31,3],[30,2]],[[62,1],[61,2],[60,3]],[[31,2],[30,1],[29,0]],[[49,5],[48,6],[47,6]],[[9,13],[9,14],[9,15],[9,16],[9,17],[9,18]],[[20,17],[19,17],[18,17],[17,18],[16,18],[15,18],[14,18]],[[5,4],[6,5],[7,6]],[[39,10],[40,11],[41,12],[41,13],[41,14],[41,15],[41,16],[41,17],[40,18]],[[55,3],[54,3],[53,3],[52,3]],[[44,16],[43,17],[42,18],[41,19]],[[54,9],[53,8],[52,7]],[[8,11],[7,10],[6,9],[5,8]],[[31,14],[32,13],[33,12]],[[10,1],[11,2],[12,3],[12,4],[11,5],[11,6],[11,7]],[[29,17],[28,16],[28,15],[29,14],[30,13],[30,12]],[[48,13],[47,12],[46,11],[45,10],[44,10],[43,9],[42,8],[42,7]],[[46,15],[46,16],[46,17],[46,18],[47,19]],[[63,18],[63,17],[63,16]],[[34,15],[35,16],[36,17]],[[13,10],[12,10],[11,9]],[[8,13],[7,13],[6,13],[5,13],[4,13]],[[51,10],[51,9],[52,8]],[[39,2],[39,3],[39,4]],[[59,18],[60,17],[60,16]],[[24,8],[23,7],[23,6]],[[42,11],[42,10],[41,9]],[[59,13],[60,14],[61,14]],[[31,17],[31,16],[31,15]],[[8,15],[7,16],[7,17],[7,18],[7,19]],[[34,8],[35,8],[36,8]],[[4,4],[3,3],[2,2],[1,1]],[[23,17],[22,17],[21,17],[20,16],[19,15],[18,15],[17,15],[16,15],[15,15]],[[62,5],[62,4],[62,3],[62,2]],[[44,6],[44,7],[45,8],[46,9],[47,10],[48,11],[49,12]]],"strands":[{"r":2.6,"p":[[9.74,0.0,43.0],[8.2,4.02,55.13],[8.77,5.85,67.26],[11.13,7.53,79.39],[14.05,9.2,91.52],[16.57,10.18,103.66]]},{"r":3.0,"p":[[5.06,6.34,43.0],[1.68,6.75,55.13],[0.83,7.39,67.26],[1.0,9.12,79.39],[1.47,11.2,91.52],[2.18,12.67,103.66]]},{"r":3.18,"p":[[-1.71,7.48,43.0],[-4.25,4.53,55.13],[-5.48,3.58,67.26],[-6.9,4.03,79.39],[-8.41,4.91,91.52],[-9.33,5.61,103.66]]},{"r":2.44,"p":[[-8.82,4.25,43.0],[-7.15,-0.8,55.13],[-6.44,-2.94,67.26],[-7.28,-4.17,79.39],[-8.62,-5.14,91.52],[-9.3,-5.67,103.66]]},{"r":2.9,"p":[[-8.6,-4.14,43.0],[-3.02,-6.37,55.13],[-0.23,-7.56,67.26],[0.9,-9.37,79.39],[1.55,-11.41,91.52],[2.26,-12.68,103.66]]},{"r":3.35,"p":[[-2.09,-9.17,43.0],[4.14,-7.06,55.13],[7.87,-6.46,67.26],[11.06,-7.52,79.39],[14.13,-9.09,91.52],[16.63,-10.14,103.66]]},{"r":2.81,"p":[[6.52,-8.18,43.0],[9.54,-2.77,55.13],[12.13,-0.6,67.26],[15.79,-0.03,79.39],[19.82,0.06,91.52],[23.0,0.03,103.66]]}],"text":{"name":"مشعل ثاني","sub":"تصيب"}};
+const WA = "966550047481";
+const KEY = "brain-preview-notes-v1";
+const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+
+// ---------- scene ----------
+const OG = new URLSearchParams(location.search).has("og");
+if (OG) document.body.classList.add("og");
+const stage = document.getElementById("stage");
+const r = new THREE.WebGLRenderer({antialias: true});
+r.setPixelRatio(Math.min(devicePixelRatio, 2));
+r.toneMapping = THREE.ACESFilmicToneMapping;
+r.shadowMap.enabled = true;
+stage.prepend(r.domElement);
+const s = new THREE.Scene();
+s.background = new THREE.Color(0x0E0E10);
+s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+s.environmentIntensity = 3.2;
+const key = new THREE.DirectionalLight(0xffffff, 1.4);
+key.position.set(160, -220, 260); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.4;
+Object.assign(key.shadow.camera, {left: -120, right: 120, top: 120, bottom: -120, far: 900});
+s.add(key);
+s.add(new THREE.HemisphereLight(0xffffff, 0x333333, 0.3));
+const cam = new THREE.PerspectiveCamera(32, 1, 2, 3000);
+cam.up.set(0, 0, 1);
+const ctl = new OrbitControls(cam, r.domElement);
+ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * 0.49; ctl.minDistance = 90; ctl.maxDistance = 900;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500), new THREE.ShadowMaterial({opacity: 0.4}));
+ground.receiveShadow = true; s.add(ground);
+
+const silver = new THREE.MeshStandardMaterial({color: 0xE8EBF0, metalness: 0.92, roughness: 0.3});
+const silverDark = new THREE.MeshStandardMaterial({color: 0xB9BEC6, metalness: 0.92, roughness: 0.36});
+const black = new THREE.MeshStandardMaterial({color: 0x0A0A0B, metalness: 0.2, roughness: 0.14});
+const node = new THREE.MeshStandardMaterial({color: 0xF4F6F8, metalness: 0.9, roughness: 0.08});
+
+const trophy = new THREE.Group(); trophy.name = "trophy"; s.add(trophy);
+const pickables = [];
+const add = (mesh, pick = true) => { mesh.castShadow = true; mesh.receiveShadow = true; trophy.add(mesh); if (pick) pickables.push(mesh); return mesh; };
+
+// ---------- base: lip plate + frustum with the text on its front face ----------
+{
+  const [lw, ld, lh] = P.lip;
+  add(new THREE.Mesh(new THREE.BoxGeometry(lw, ld, lh), black)).position.set(0, 0, lh / 2);
+  const [bw, bd, tw, td, bh] = P.base, z0 = P.z.lip_top, z1 = P.z.base_top;
+  const V = {
+    a: [-bw / 2, -bd / 2, z0], b: [bw / 2, -bd / 2, z0], c: [bw / 2, bd / 2, z0], d: [-bw / 2, bd / 2, z0],
+    e: [-tw / 2, -td / 2, z1], f: [tw / 2, -td / 2, z1], g: [tw / 2, td / 2, z1], h: [-tw / 2, td / 2, z1],
+  };
+  const quads = [["b", "c", "g", "f"], ["c", "d", "h", "g"], ["d", "a", "e", "h"], ["e", "f", "g", "h"]];   // right, back, left, top
+  const pos = [];
+  for (const [p, q, rr, t] of quads) for (const k of [p, q, rr, p, rr, t]) pos.push(...V[k]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+  add(new THREE.Mesh(g, black));
+
+  // front face (faces -y) carries the text
+  const cv = document.createElement("canvas"); cv.width = 1400; cv.height = 420;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const paint = () => {
+    const c = cv.getContext("2d");
+    c.fillStyle = "#0A0A0B"; c.fillRect(0, 0, cv.width, cv.height);
+    c.direction = "rtl"; c.textAlign = "center"; c.textBaseline = "middle";
+    const grad = c.createLinearGradient(0, 0, 0, cv.height);
+    grad.addColorStop(0, "#F1F3F6"); grad.addColorStop(1, "#B8BDC6");
+    c.fillStyle = grad; c.strokeStyle = "#C9CED6";
+    c.font = '700 150px "IBM Plex Sans Arabic", Tahoma, sans-serif';
+    c.fillText(P.text.name, cv.width / 2, cv.height * 0.34);
+    c.lineWidth = 4; c.beginPath(); c.moveTo(cv.width * 0.2, cv.height * 0.58); c.lineTo(cv.width * 0.8, cv.height * 0.58); c.stroke();
+    c.font = '600 84px "IBM Plex Sans Arabic", Tahoma, sans-serif';
+    c.fillText(P.text.sub, cv.width / 2, cv.height * 0.77);
+    tex.needsUpdate = true;
+  };
+  paint();
+  if (document.fonts) Promise.all([document.fonts.load('700 150px "IBM Plex Sans Arabic"'), document.fonts.load('600 84px "IBM Plex Sans Arabic"')]).then(paint).catch(() => {});
+  const fg = new THREE.BufferGeometry();
+  const fp = [...V.a, ...V.b, ...V.f, ...V.a, ...V.f, ...V.e];
+  fg.setAttribute("position", new THREE.Float32BufferAttribute(fp, 3));
+  fg.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2));
+  fg.computeVertexNormals();
+  const face = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({map: tex, metalness: 0.15, roughness: 0.22}));
+  face.position.y -= 0.15; face.castShadow = face.receiveShadow = true; trophy.add(face); pickables.push(face);
+
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(P.disc[0] / 2, P.disc[0] / 2, P.disc[1], 64), silver);
+  disc.rotation.x = Math.PI / 2; disc.position.z = z1 + P.disc[1] / 2; add(disc);
+}
+
+// ---------- brain surface ----------
+const B = P.brain, C = P.cereb;
+function relief(dx, dy, dz) {
+  return Math.sin(7.0 * dx + 3.0 * dy) * Math.sin(5.0 * dz + 2.0 * dx) + 0.6 * Math.sin(11.0 * dy + 4.0 * dz) + 0.4 * Math.sin(17.0 * dx - 6.0 * dz);
+}
+function surf(dx, dy, dz, lift = 0) {          // unit direction -> point on the cerebrum surface
+  let f = 1 + B.gyri * relief(dx, dy, dz);
+  if (dz > 0) f -= B.groove * Math.exp(-Math.pow(dy / 0.16, 2)) * Math.min(1, dz * 2);   // mid-line groove
+  const zs = dz < 0 ? B.flat : 1;
+  return [B.x + (B.a * f + lift) * dx, (B.b * f + lift) * dy, B.z + (B.c * f * zs + lift) * dz];
+}
+const inCereb = p => Math.pow((p[0] - C.x) / (C.a * 1.05), 2) + Math.pow(p[1] / (C.b * 1.05), 2) + Math.pow((p[2] - C.z) / (C.c * 1.05), 2) < 1;
+{
+  const g = new THREE.SphereGeometry(1, 128, 96), pa = g.attributes.position;
+  // SphereGeometry has its poles on y; rotate 90 deg about x so they sit on z: (x, y, z) -> (x, -z, y)
+  for (let i = 0; i < pa.count; i++) { const q = surf(pa.getX(i), -pa.getZ(i), pa.getY(i)); pa.setXYZ(i, q[0], q[1], q[2]); }
+  g.computeVertexNormals();
+  add(new THREE.Mesh(g, silver));
+}
+{
+  const g = new THREE.SphereGeometry(1, 64, 48), pa = g.attributes.position;
+  for (let i = 0; i < pa.count; i++) {
+    const dx = pa.getX(i), dy = -pa.getZ(i), dz = pa.getY(i);   // poles on z, as above
+    const ridge = 1 + 0.035 * Math.sin(26 * dz);                 // the cerebellum's fine ribbing
+    pa.setXYZ(i, C.x + C.a * dx * ridge, C.b * dy * ridge, C.z + C.c * dz * ridge);
+  }
+  g.computeVertexNormals();
+  add(new THREE.Mesh(g, silverDark));
+}
+
+// ---------- circuit traces + nodes ----------
+{
+  const Gd = P.grid;
+  const at = (i, j, lift) => {
+    const phi = 2 * Math.PI * i / Gd.u, th = Gd.t0 + (Gd.t1 - Gd.t0) * j / (Gd.v - 1);
+    return surf(Math.sin(th) * Math.cos(phi), Math.sin(th) * Math.sin(phi), Math.cos(th), lift);
+  };
+  const seg = new THREE.CylinderGeometry(1, 1, 1, 8);
+  const ball = new THREE.SphereGeometry(1, 12, 10);
+  const up = new THREE.Vector3(0, 1, 0);
+  for (const path of P.traces) {
+    const pts = path.map(([i, j]) => at(i, j, P.trace_r * 0.4));
+    if (pts.some(inCereb)) continue;
+    for (let k = 0; k + 1 < pts.length; k++) {
+      const a = new THREE.Vector3(...pts[k]), b = new THREE.Vector3(...pts[k + 1]);
+      const m = new THREE.Mesh(seg, silver); const d = b.clone().sub(a);
+      m.scale.set(P.trace_r, d.length(), P.trace_r); m.position.copy(a).add(b).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(up, d.normalize()); m.castShadow = false; trophy.add(m);
+    }
+    for (const k of [0, pts.length - 1]) {
+      const m = new THREE.Mesh(ball, node); m.scale.setScalar(P.node_r); m.position.set(...pts[k]); trophy.add(m);
+    }
+  }
+}
+
+// ---------- stem: twisting strands ----------
+for (const st of P.strands) {
+  const curve = new THREE.CatmullRomCurve3(st.p.map(q => new THREE.Vector3(...q)));
+  add(new THREE.Mesh(new THREE.TubeGeometry(curve, 48, st.r, 14, false), silver));
+}
+document.getElementById("loading").hidden = true;
+
+// ---------- views ----------
+const MID = P.total_h * 0.48;
+const VIEWS = {
+  front: [[0, -300, 130], [0, 0, MID]],
+  side: [[400, -20, 130], [0, 0, MID]],
+  back: [[0, 380, 150], [0, 0, MID]],
+  top: [[0, -90, 430], [0, 0, MID]],
+  og: [[150, -280, 150], [0, 0, MID]],
+};
+let fly = null;
+const zq = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1));
+const zqi = zq.clone().invert();
+function setView(name, instant) {
+  const [p, t] = VIEWS[name];
+  const k = stage.clientWidth < 600 ? 1.35 : 1;
+  const to = new THREE.Vector3(...p).multiplyScalar(k);
+  const t1 = new THREE.Vector3(...t), t0 = ctl.target.clone();
+  fly = {p0: cam.position.clone().sub(t0).applyQuaternion(zqi).add(t0), t0, p1: to.clone().sub(t1).applyQuaternion(zqi).add(t1), t1, u: instant ? 1 : 0};
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === name)));
+}
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function fit() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  r.setSize(w, h, false); cam.aspect = w / h;
+  if (OG) cam.setViewOffset(w, h, w * 0.2, -h * 0.02, w, h);   // model left, title stays clear on the right
+  cam.updateProjectionMatrix();
+}
+new ResizeObserver(fit).observe(stage); fit();
+setView("front", true);
+if (OG) setView("og", true);
+
+// ---------- notes ----------
+let notes = [];          // {p:[x,y,z], t}
+const pinLayer = document.getElementById("pins");
+const pinMeshes = [];
+const pinGeo = new THREE.SphereGeometry(2.6, 16, 12);
+const pinMat = new THREE.MeshStandardMaterial({color: 0xF5251C, emissive: 0x5a0d0a, roughness: 0.6});
+
+function drawPins() {
+  pinMeshes.forEach(m => m.parent.remove(m)); pinMeshes.length = 0;
+  pinLayer.innerHTML = "";
+  notes.forEach((n, i) => {
+    const m = new THREE.Mesh(pinGeo, pinMat);
+    m.position.set(...n.p); trophy.add(m); pinMeshes.push(m);
+    const el = document.createElement("button");
+    el.className = "pin"; el.type = "button"; el.textContent = AR(i + 1);
+    el.title = n.t; el.onclick = () => openPanel();
+    pinLayer.appendChild(el);
+  });
+  const list = document.getElementById("notes-list");
+  list.innerHTML = "";
+  if (!notes.length) list.innerHTML = '<li style="display:block;border:0;background:none;padding:0"><p class="empty">لا توجد ملاحظات على المجسم بعد.</p></li>';
+  notes.forEach((n, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="n">${AR(i + 1)}</span><p></p><button type="button" aria-label="حذف الملاحظة ${AR(i + 1)}">×</button>`;
+    li.querySelector("p").textContent = n.t;
+    li.querySelector("button").onclick = () => { notes.splice(i, 1); drawPins(); save(); };
+    list.appendChild(li);
+  });
+  document.getElementById("count").textContent = AR(notes.length);
+}
+
+let picking = false;
+const hint = document.getElementById("pick-hint");
+function setPicking(on) { picking = on; hint.hidden = !on; stage.classList.toggle("picking", on); }
+document.getElementById("add-note").onclick = () => setPicking(!picking);
+
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+r.domElement.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
+r.domElement.addEventListener("pointerup", e => {
+  if (!picking || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  const rc = r.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
+  ray.setFromCamera(ndc, cam);
+  const hit = ray.intersectObjects(pickables, false)[0];
+  if (!hit) return;
+  const local = trophy.worldToLocal(hit.point.clone());
+  setPicking(false);
+  askNote(t => { notes.push({p: [local.x, local.y, local.z].map(v => Math.round(v * 10) / 10), t}); drawPins(); save(); });
+});
+
+const dlg = document.getElementById("note-dlg");
+function askNote(done) {
+  document.getElementById("dlg-n").textContent = AR(notes.length + 1);
+  const ta = document.getElementById("dlg-text"); ta.value = "";
+  dlg.onclose = () => { if (dlg.returnValue === "save" && ta.value.trim()) done(ta.value.trim()); };
+  dlg.showModal(); ta.focus();
+}
+
+// ---------- panel ----------
+const panel = document.getElementById("panel");
+function openPanel() { panel.classList.add("open"); panel.setAttribute("aria-hidden", "false"); }
+document.getElementById("open-panel").onclick = openPanel;
+document.getElementById("close-panel").onclick = () => { panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true"); };
+panel.addEventListener("input", () => save());
+
+// ---------- state: localStorage + share link ----------
+const val = id => document.getElementById(id).value.trim();
+const hSel = () => (document.querySelector('input[name="h"]:checked') || {}).value || "ok";
+function state() { return {v: 1, h: hSel(), ho: val("h-other"), when: val("when"), gen: val("general"), n: notes}; }
+function apply(st) {
+  if (!st) return;
+  const rb = document.querySelector(`input[name="h"][value="${st.h === "other" ? "other" : "ok"}"]`); if (rb) rb.checked = true;
+  document.getElementById("h-other").value = st.ho || "";
+  document.getElementById("when").value = st.when || "";
+  document.getElementById("general").value = st.gen || "";
+  notes = Array.isArray(st.n) ? st.n : [];
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state())); } catch {} }
+const enc = o => { const b = new TextEncoder().encode(JSON.stringify(o)); let s2 = ""; for (const x of b) s2 += String.fromCharCode(x);
+                   return btoa(s2).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const dec = t => { const s2 = atob(t.replace(/-/g, "+").replace(/_/g, "/")); return JSON.parse(new TextDecoder().decode(Uint8Array.from(s2, c => c.charCodeAt(0)))); };
+try {
+  const m = location.hash.match(/^#n=(.+)$/);
+  apply(m ? dec(m[1]) : JSON.parse(localStorage.getItem(KEY) || "null"));
+} catch { apply(null); }
+drawPins();
+
+document.getElementById("send").onclick = () => {
+  const st = state();
+  const L = ["ملاحظات على معاينة مجسم الدماغ", ""];
+  L.push("١. ملاحظات على المجسم:");
+  if (!notes.length) L.push("- لا يوجد");
+  notes.forEach((n, i) => L.push(`(${AR(i + 1)}) ${n.t}`));
+  L.push(`٢. الارتفاع ١٥ سم: ${st.h === "ok" ? "مناسب" : "أبي ارتفاع غيره" + (st.ho ? " (" + AR(st.ho) + " سم)" : "")}`);
+  L.push(`٣. متى أحتاجه: ${st.when || "لم أحدد"}`);
+  L.push(`٤. ملاحظات عامة: ${st.gen || "لا يوجد"}`);
+  L.push("", "رابط الملاحظات على المجسم:", location.origin + location.pathname + "#n=" + enc(st));
+  window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(L.join("\n")), "_blank", "noopener");
+};
+
+// ---------- loop ----------
+const v3 = new THREE.Vector3();
+(function loop() {
+  requestAnimationFrame(loop);
+  if (fly) {
+    const now = performance.now(); fly.last ??= now;
+    fly.u = Math.min(1, fly.u + (reduce ? 1 : (now - fly.last) / 900)); fly.last = now;
+    const u = fly.u * fly.u * (3 - 2 * fly.u);
+    ctl.target.lerpVectors(fly.t0, fly.t1, u);
+    const s0 = new THREE.Spherical().setFromVector3(fly.p0.clone().sub(fly.t0));
+    const s1 = new THREE.Spherical().setFromVector3(fly.p1.clone().sub(fly.t1));
+    let dth = s1.theta - s0.theta; if (dth > Math.PI) dth -= 2 * Math.PI; if (dth < -Math.PI) dth += 2 * Math.PI;
+    const sp = new THREE.Spherical(s0.radius + (s1.radius - s0.radius) * u, s0.phi + (s1.phi - s0.phi) * u, s0.theta + dth * u);
+    cam.position.setFromSpherical(sp).applyQuaternion(zq).add(ctl.target);
+    if (fly.u >= 1) fly = null;
+  }
+  ctl.update(); r.render(s, cam);
+  const w = stage.clientWidth, h = stage.clientHeight;
+  pinMeshes.forEach((m, i) => {
+    const el = pinLayer.children[i]; if (!el) return;
+    m.getWorldPosition(v3); v3.project(cam);
+    el.hidden = v3.z > 1;
+    el.style.left = ((v3.x + 1) / 2 * w) + "px"; el.style.top = ((1 - v3.y) / 2 * h) + "px";
+  });
+})();
+</script>
+</body>
+</html>
